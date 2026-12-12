@@ -1342,3 +1342,73 @@ silently under the plot.
 **This figure needs `.venv/bin/python`, not the miniforge interpreter**: it
 draws the coastline through `_simple_world_map.py`, which needs pyshp, and only
 the repo venv has it (pyshp 3.1.6, with matplotlib 3.10.9 and Arial available).
+
+---
+
+## 18. Were the Desulfoluna phaC copies acquired horizontally? (2026-12-11)
+
+`catalytic_domain/assess_desulfoluna_phac_hgt.py` →
+`desulfoluna_phac_hgt.tsv`, `desulfoluna_phac_copies.faa`
+
+No BLAST binary, no NCBI access and no nucleotide sequence for this genome
+exist locally, so the test used is the part that can be done rigorously with
+what the project holds: the all-vs-all MMseqs2 search of every atlas phaC
+against every other (`catalytic_domain/selfsearch/hits.tsv`, 133 hits across
+the seven copies) joined to GTDB taxonomy. The question per copy is the
+standard one — **is the nearest relative in the same phylum as the host?**
+
+### The answer is the same for all seven copies: no transfer signal
+
+| Copy | aa | Class | Closest *Desulfobacterota* | Closest other phylum | Gap |
+|---|---:|---|---|---|---:|
+| 41184878 | 708 | I | **99.2%** *Desulfoluna* | 43.0% Myxococcota | 56.2 |
+| 41185226 | 578 | I | **97.7%** *Desulfoluna* | 50.8% Pseudomonadota (*Sedimenticola*) | 46.9 |
+| 41185910 | 577 | III | **99.6%** *Desulfoluna* | 42.9% Pseudomonadota (*Neptunomonas*) | 56.7 |
+| 41187467 | 541 | I | **88.4%** *Desulfoluna* | 50.6% Pseudomonadota (*Nisaea*) | 37.8 |
+| 41187468 | 380 | III | **98.6%** *Desulfoluna* | none in its hits | — |
+| 41187880 | 372 | III | **99.4%** *Desulfoluna* | none in its hits | — |
+| 41189118 | 736 | I | **97.0%** *Desulfoluna* | 50.0% SAR324 | 47.0 |
+
+Every copy's nearest relatives are other *Desulfoluna* genomes at 88.4–99.6%
+identity, and the closest relative outside Desulfobacterota is **37.8 to 56.7
+percentage points further away**. All seven 70%-identity clusters are
+Desulfobacterota-only (`cluster_phyla` in the TSV). Two copies (41187468,
+41187880) have no outside-phylum hit at all.
+
+A recently transferred gene looks like the opposite of this: closest relatives
+in a distant lineage, at an identity far above what the phylum-level distance
+would predict. Nothing here does.
+
+### What the pattern does say
+
+The top hits are in *other* Desulfoluna genomes rather than in this one, at
+97–99.6%. Read with §14.6 — the same paralog clusters recur across 11
+*Desulfoluna* genomes from three studies — this places the **expansion before
+the divergence of these Desulfoluna lineages**: an old, lineage-resident
+paralog family, not a recent acquisition. The copies' mutual divergence (as low
+as 28% identity between some pairs, §9.4) says the duplications themselves are
+old.
+
+### Limits, which matter more than the result
+
+1. **The search pool is ocean-metagenome phaC only.** A donor outside the OMDB
+   catalogue is invisible, so "no close outside-phylum relative" is weak
+   evidence. This is the main reason to run NCBI nr.
+2. **No nucleotide sequence**, so the direct compositional tests — GC content
+   and codon usage of each copy against the genome average — could not be run.
+   That is where evidence of *recent* acquisition would show most clearly.
+3. **No genome annotation locally**, so mobile-element context (transposases,
+   integrases, integrons flanking a copy) was not checked. §9.4 established the
+   scaffold positions and the phaE–phaC–phaJ operon on scaffold_12, which is
+   the opposite signal: an intact, co-located functional module.
+4. **Ancient transfer is undetectable this way.** The test can only rule out
+   recent transfer from a sampled donor.
+
+### To take it further
+
+`catalytic_domain/desulfoluna_phac_copies.faa` holds all seven sequences with
+headers carrying length, class relative, triad status and scaffold position, so
+a hit table reads without coming back to this document. Searching it against
+NCBI nr addresses limit 1 directly. Limits 2 and 3 need the genome's nucleotide
+sequence and gene calls pulled from OMDB, after which GC/codon-usage deviation
+and a flanking-gene scan are both straightforward.

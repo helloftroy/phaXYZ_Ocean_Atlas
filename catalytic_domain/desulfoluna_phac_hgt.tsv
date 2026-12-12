@@ -1,0 +1,8 @@
+copy	length_aa	class_relative	triad_complete	cluster	cluster_other_members	cluster_phyla	n_hits	top_pident	top_phylum	top_genus	best_same_phylum_pident	best_same_phylum_genus	best_other_phylum_pident	best_other_phylum	best_other_phylum_genus	outside_minus_own
+41184878	708	ClassI	False	41568995	5	Desulfobacterota:5	19	99.2	Desulfobacterota	Desulfoluna	99.2	Desulfoluna	43.0	Myxococcota	CATLTV01	-56.2
+41185226	578	ClassI	True	41185226	3	Desulfobacterota:3	19	97.7	Desulfobacterota	Desulfoluna	97.7	Desulfoluna	50.8	Pseudomonadota	Sedimenticola	-46.9
+41185910	577	ClassIII	True	153825238	3	Desulfobacterota:3	19	99.6	Desulfobacterota	Desulfoluna	99.6	Desulfoluna	42.9	Pseudomonadota	Neptunomonas	-56.7
+41187467	541	ClassI	False	41187467	0		19	88.4	Desulfobacterota	Desulfoluna	88.4	Desulfoluna	50.6	Pseudomonadota	Nisaea	-37.8
+41187468	380	ClassIII	True	41187468	3	Desulfobacterota:3	19	98.6	Desulfobacterota	Desulfoluna	98.6	Desulfoluna				
+41187880	372	ClassIII	True	41571908	4	Desulfobacterota:4	19	99.4	Desulfobacterota	Desulfoluna	99.4	Desulfoluna				
+41189118	736	ClassI	True	41189118	2	Desulfobacterota:2	19	97.0	Desulfobacterota	Desulfoluna	97.0	Desulfoluna	50.0	SAR324	JAHJTV01	-47.0
