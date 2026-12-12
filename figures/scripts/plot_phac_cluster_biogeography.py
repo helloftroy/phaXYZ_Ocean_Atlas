@@ -64,6 +64,8 @@ import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.font_manager import FontProperties
+from matplotlib.textpath import TextPath
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _phac_qc
@@ -246,15 +248,52 @@ ax_depth.tick_params(axis='x', colors=TEXT_MUTED, length=3, labelsize=9.5)
 
 # Row labels: the cluster's own marker, drawn (not a unicode glyph, which would
 # not be guaranteed to match the marker used in panel A), then the name.
+#
+# The emphasis used to be inverted: every row's bold line read "Cluster", which
+# is true of all ten and so says nothing, while the host genus and the cluster's
+# size -- the part a reader is actually comparing across rows -- sat below it in
+# grey. The genus and size now carry the bold line. The three cosmopolitan rows
+# are all Sulfitobacter, so genus alone would not tell them apart; the cluster
+# id does that, and sits in grey as the row's name for cross-reference to the
+# supplementary tables and the explorer site.
+
+
+def _mathtext_renders(command):
+    """Is this mathtext font command available in the installed matplotlib?"""
+    try:
+        TextPath((0, 0), rf'${command}{{Ab}}$', size=10, prop=FontProperties(family=FONT_STACK))
+    except Exception:
+        return False
+    return True
+
+
+# Bold italic, so the genus outweighs the genome count beside it; \mathit alone
+# renders at regular weight, which left the count looking like the headline.
+GENUS_COMMAND = next((c for c in (r'\mathbfit', r'\bfit', r'\it') if _mathtext_renders(c)), r'\it')
+
+
+def genus_label(name):
+    """Genus in bold italic. GTDB suffixes such as Qipengyuania_C contain an
+    underscore, which mathtext reads as a subscript, so it has to be escaped."""
+    return f'${GENUS_COMMAND}{{' + name.replace('_', r'\_') + '}$'
+
+
 transform = ax_depth.get_yaxis_transform()
+LABEL_LEFT, LABEL_RIGHT = -0.312, -0.018
+label_artists = []
 for y_pos, cluster in rows:
     ax_depth.scatter([-0.335], [y_pos], transform=transform, marker=cluster['marker'],
                      s=132 if cluster['marker'] == '*' else 80, color=cluster['color'],
                      edgecolors='white', linewidths=0.9, clip_on=False, zorder=6)
-    ax_depth.text(-0.312, y_pos - 0.015, 'Cluster', transform=transform, ha='left', va='bottom',
-                  fontsize=9.6, color=TEXT_DARK, fontweight='bold', clip_on=False)
-    ax_depth.text(-0.312, y_pos + 0.045, f"{cluster['genus']} · {cluster['n_genomes']:,} genomes",
-                  transform=transform, ha='left', va='top', fontsize=8.4, color=TEXT_MUTED, clip_on=False)
+    label_artists.append(ax_depth.text(
+        LABEL_LEFT, y_pos - 0.015,
+        f"{genus_label(cluster['genus'])} · {cluster['n_genomes']:,} genomes",
+        transform=transform, ha='left', va='bottom',
+        fontsize=8.8, color=TEXT_DARK, clip_on=False))
+    label_artists.append(ax_depth.text(
+        LABEL_LEFT, y_pos + 0.045, f"cluster {cluster['id'][len(PREFIX):].lstrip('0')}",
+        transform=transform, ha='left', va='top', fontsize=8.2,
+        color=TEXT_MUTED, clip_on=False))
 
 for y_pos, title in group_marks:
     ax_depth.text(-0.345, y_pos - 0.60, title, transform=transform, ha='left', va='center',
@@ -264,6 +303,22 @@ for y_pos, title in group_marks:
 
 ax_depth.text(-0.345, 1.015, 'B', transform=ax_depth.transAxes, fontsize=15, fontweight='bold',
               color=TEXT_DARK, va='bottom')
+
+# The row labels sit outside the axes with clipping off, so an over-long one
+# would silently run under the plotting area instead of being cut off. Measure
+# them against the gap between the label column and the first gridline and say
+# so, rather than leaving it to be spotted by eye in the rendered figure.
+fig.canvas.draw()
+renderer = fig.canvas.get_renderer()
+limit = ax_depth.transData.transform((DEPTH_FLOOR * 0.85, 0))[0]
+overflow = [(a.get_text(), a.get_window_extent(renderer).x1 - limit)
+            for a in label_artists if a.get_window_extent(renderer).x1 > limit]
+for text, over in sorted(overflow, key=lambda kv: -kv[1]):
+    print(f'  WARNING label runs {over / fig.dpi:.2f} in past the axis: {text}')
+if not overflow:
+    widest = max(label_artists, key=lambda a: a.get_window_extent(renderer).width)
+    print(f'  widest label {widest.get_window_extent(renderer).width / fig.dpi:.2f} in, '
+          f'{(limit - widest.get_window_extent(renderer).x1) / fig.dpi:.2f} in to spare')
 
 fig.savefig(OUT / 'phac_cluster_biogeography.png', dpi=300, facecolor='white')
 fig.savefig(OUT / 'phac_cluster_biogeography.pdf', facecolor='white')

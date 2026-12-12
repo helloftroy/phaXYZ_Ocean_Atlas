@@ -1293,3 +1293,52 @@ an exact inverse over all 61,998 edges), the project facts in §14.6, page
 wiring, the Robinson projection against `figures/scripts/_simple_world_map.py`,
 and map interaction driven by synthetic pointer events. Run it after every
 rebuild: `node site_build/check_site.mjs`.
+
+---
+
+## 17. Figure 6 row labels (`figures/phac_cluster_biogeography.png`, 2026-12-11)
+
+Panel B's rows were labelled with a bold black **Cluster** over a grey line
+carrying the genus and genome count. "Cluster" is true of all ten rows and so
+distinguishes none of them, while the part a reader compares across rows sat
+in the weaker style. The emphasis is now inverted:
+
+```
+[marker]  Sulfitobacter · 397 genomes      <- genus bold italic, count regular, dark
+          cluster 45457530                 <- grey
+```
+
+The cluster id moves into the grey line as the row's name. It is needed: the
+three cosmopolitan rows are all *Sulfitobacter*, so genus alone does not
+identify them, and the id is what cross-references the supplementary tables and
+the explorer site. Ids shown are the catalogue suffix with leading zeros
+stripped, matching the explorer's protein and cluster ids.
+
+Rows, in figure order, for the legend text:
+
+| Group | Genus | Genomes | Cluster |
+|---|---|---:|---|
+| Cosmopolitan | *Sulfitobacter* | 455 | 18755333 |
+| Cosmopolitan | *Sulfitobacter* | 397 | 45457530 |
+| Cosmopolitan | *Sulfitobacter* | 241 | 126950826 |
+| Single-locality | *Robiginitomaculum_A* | 17 | 226102035 |
+| Single-locality | *Ferroglobus* | 13 | 128699032 |
+| Single-locality | *Qipengyuania_C* | 9 | 113256229 |
+| Single-locality | *Janibacter* | 9 | 236050034 |
+| Deepest-reaching | *Nitrosopelagicus* | 380 | 22439766 |
+| Deepest-reaching | *Nitrosopumilus* | 713 | 117564048 |
+| Deepest-reaching | *Phenylobacterium* | 38 | 90434779 |
+
+Two notes for anyone regenerating it. The genus is set with mathtext
+`\mathbfit`, because `\mathit` renders at regular weight and left the genome
+count looking like the headline; the script probes for that command and falls
+back to `\it` on an older matplotlib. GTDB suffixes such as `Qipengyuania_C`
+contain an underscore, which mathtext would read as a subscript, so it is
+escaped. The row labels sit outside the axes with clipping off, so the script
+now measures them against the first gridline and prints the margin — currently
+2.27 in wide with 0.11 in to spare — rather than letting an over-long label run
+silently under the plot.
+
+**This figure needs `.venv/bin/python`, not the miniforge interpreter**: it
+draws the coastline through `_simple_world_map.py`, which needs pyshp, and only
+the repo venv has it (pyshp 3.1.6, with matplotlib 3.10.9 and Arial available).
